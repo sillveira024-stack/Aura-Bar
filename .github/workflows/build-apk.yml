@@ -26,27 +26,22 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: 12266719
-          accept-android-sdk-licenses: true
-
-      - name: Aceitar licenças do Android SDK
+      - name: Preparar Android SDK e instalar componentes
         shell: bash
         run: |
-          SDKMANAGER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
           if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager não encontrado no Android SDK"
+            echo "sdkmanager não encontrado em $SDK_ROOT/cmdline-tools"
             exit 1
           fi
-          yes | "$SDKMANAGER" --licenses
-
-      - name: Instalar pacotes do Android SDK
-        shell: bash
-        run: |
-          SDKMANAGER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools" -type f -name sdkmanager | head -n 1)"
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "Usando SDK: $SDK_ROOT"
+          echo "Usando sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platform-tools"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-35"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "build-tools;35.0.0"
 
       - name: Extrair projeto ZIP
         run: |
