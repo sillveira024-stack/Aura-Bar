@@ -30,10 +30,6 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: 12266719
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
           accept-android-sdk-licenses: true
 
       - name: Aceitar licenças do Android SDK
@@ -45,6 +41,12 @@ jobs:
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses
+
+      - name: Instalar pacotes do Android SDK
+        shell: bash
+        run: |
+          SDKMANAGER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extrair projeto ZIP
         run: |
