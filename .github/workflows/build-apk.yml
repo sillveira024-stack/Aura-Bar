@@ -38,7 +38,9 @@ jobs:
           fi
           echo "Usando SDK: $SDK_ROOT"
           echo "Usando sdkmanager: $SDKMANAGER"
+          set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          set -o pipefail
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platform-tools"
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-35"
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "build-tools;35.0.0"
